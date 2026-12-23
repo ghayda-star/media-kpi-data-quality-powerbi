@@ -1,0 +1,41 @@
+-- ============================================================
+-- Audience measurement measures for Power BI (DAX)
+-- Model: Viewing[viewer_id, date, hour, channel, minutes_viewed]
+--        Panel[viewer_id]  (panel universe)
+-- ============================================================
+
+Total Minutes = SUM ( Viewing[minutes_viewed] )
+
+Share % =
+DIVIDE (
+    [Total Minutes],
+    CALCULATE ( [Total Minutes], ALL ( Viewing[channel] ) )
+)
+
+Reach (viewers) = DISTINCTCOUNT ( Viewing[viewer_id] )
+
+Panel Universe = COUNTROWS ( Panel )
+
+Reach % = DIVIDE ( [Reach (viewers)], [Panel Universe] )
+
+Rating % =
+DIVIDE (
+    [Total Minutes],
+    [Panel Universe] * 24 * 60 * DISTINCTCOUNT ( Viewing[date] )
+)
+
+Average Daily Minutes =
+DIVIDE ( [Total Minutes], DISTINCTCOUNT ( Viewing[date] ) )
+
+Prime-Time Share % =
+DIVIDE (
+    CALCULATE ( [Total Minutes], Viewing[hour] >= 20 ),
+    CALCULATE ( [Total Minutes], ALL ( Viewing[hour] ) )
+)
+
+Share % MoM Change =
+VAR CurrentShare = [Share %]
+VAR PreviousShare =
+    CALCULATE ( [Share %], DATEADD ( 'Date'[date], -1, MONTH ) )
+RETURN
+    CurrentShare - PreviousShare

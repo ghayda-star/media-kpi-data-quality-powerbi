@@ -1,0 +1,7 @@
+check,failed_rows,status
+Duplicate sessions,152,REVIEW
+Negative/zero minutes,317,REVIEW
+Sessions over 6 hours,0,PASS
+Missing values,0,PASS
+Invalid hours (outside 0-23),0,PASS
+Unknown channels,0,PASS
